@@ -775,9 +775,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
-#leafletMap .leaflet-popup-content { font-size:12px; line-height:1.5; margin:10px 14px; }
-#leafletMap .leaflet-popup-content b { display:block; margin-bottom:2px; }
-#leafletMap .leaflet-control-zoom a { color:#1a1d1b; }
+#routeMap .leaflet-popup-content { font-size:12px; line-height:1.5; margin:10px 14px; }
+#routeMap .leaflet-popup-content b { display:block; margin-bottom:2px; }
+#routeMap .leaflet-control-zoom a { color:#1a1d1b; }
 .lm-btn { background:#fff; border:1px solid #d8dedb; border-radius:6px; padding:4px 10px; font-size:11px; cursor:pointer; color:#1a1d1b; }
 .lm-btn:hover { background:#f0f9f6; border-color:#0e8f6c; }
 
@@ -785,6 +785,44 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .maplegend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--dim);margin-top:10px}
 .maplegend b{color:var(--text)}
 .maplegend .sw{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+/* ---------- mobile (iPhone 8 Plus 逻辑宽 414px 等) ---------- */
+@media (max-width:560px){
+  body{padding:14px 10px;}
+  header{padding:16px 14px;}
+  h1{font-size:19px; letter-spacing:0;}
+  .kicker{letter-spacing:2px;}
+  section{padding:14px 12px; border-radius:8px;}
+  h2{letter-spacing:1px; margin-bottom:10px;}
+
+  /* 天气：6列 → 3列两行 */
+  .wx{grid-template-columns:repeat(3,1fr); gap:8px;}
+
+  /* 表格：改为每行竖排卡片，避免横向挤压 */
+  table, tbody, tr, td{display:block; width:100%;}
+  th{display:none;}
+  tr:first-child{display:none;}   /* 表头行（tr>th）隐藏，标签由 data-l 注入 */
+  tr{border-bottom:1px solid var(--border); padding:8px 0 10px;}
+  tr:last-child{border-bottom:none;}
+  td{border-bottom:none; padding:3px 2px;}
+  td::before{
+    content:attr(data-l);
+    display:inline-block; font-size:11px; color:var(--accent);
+    letter-spacing:1px; font-weight:700; margin-right:6px;
+  }
+  td.dim{font-size:12px;}
+  /* 首列（名称/店名/环节）作为卡片标题 */
+  td:first-child{padding-bottom:2px;}
+  td:first-child::before{display:none;}
+
+  .cols{grid-template-columns:1fr; gap:10px;}
+  #routeMap{height:300px;}
+  .maplegend{flex-direction:column; gap:6px;}
+  .tip-box{padding:9px 12px; font-size:12.5px;}
+  .timeline{padding-left:22px;}
+  .stop::before{left:-20px;}
+  footer{font-size:10.5px;}
+}
 </style>
 </head>
 <body>
@@ -796,7 +834,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="sub">2026年12月31日（星期四）· 公交出行 · 9:00出门 · 适合与母亲同行</div>
     <div class="date-row">
       <span>出发时间：<b class="num">09:00</b></span>
-      <span>交通：<b>公交 188 / 201路</b></span>
+      <span>交通：<b>公交 大亚湾203路 / 惠阳3路</b>（备选 188 / 201路）</span>
       <span>人数：<b>2人</b></span>
     </div>
   </header>
@@ -818,38 +856,51 @@ svg.leaflet-image-layer.leaflet-interactive path {
   </section>
 
   <section>
-    <h2>公交方案（主选）</h2>
+    <h2>公交方案（腾讯地图实测路线）</h2>
     <table>
-      <tr><th style="width:20%">环节</th><th style="width:44%">安排</th><th style="width:18%">耗时</th><th>费用</th></tr>
+      <tr><th style="width:20%">环节</th><th style="width:44%">怎么做（照着做就行）</th><th style="width:18%">耗时</th><th>费用</th></tr>
       <tr>
-        <td><b>去程乘车</b></td>
-        <td>步行约200米至<b>西区第一小学站</b>，乘 <b class="num">188路 或 201路</b>（两线同走廊，<b>哪辆先来坐哪辆</b>），往<b>「惠阳汽车客运总站」方向</b>，勿上霞涌方向的车</td>
-        <td class="num">约20-30分钟</td>
-        <td class="num">¥3/人</td>
+        <td><b>第①步 · 找到公交站</b></td>
+        <td>从翡翠山（大亚湾大道232号）出门，往<b>大亚湾大道方向</b>走约200米，就是<b>「西区第一小学」公交站</b>——一个普通路边站台，站牌上能看到「大亚湾203路」「惠阳3路」字样就对了</td>
+        <td class="num">约3分钟</td>
+        <td>—</td>
       </tr>
       <tr>
-        <td><b>下车点</b></td>
-        <td><b>万联商场站</b>下车（老城南侧商圈）</td>
+        <td><b>第②步 · 上车</b></td>
+        <td>乘 <b class="num">大亚湾203路 或 惠阳3路</b>（两线同段重叠，<b>哪辆先来坐哪辆</b>）。认准车头/侧牌方向字样：<b>203路开往「淡水石坑仔（天安南路）」、惠阳3路开往淡水城区</b>——都可以上；<span class="warn">不要上</span>反方向（往澳头/霞涌方向）的车。上车<b>扫码或投币2元</b></td>
+        <td class="num">约10-15分钟一班</td>
+        <td class="num">¥2/人</td>
+      </tr>
+      <tr>
+        <td><b>第③步 · 车上坐11站</b></td>
+        <td>途经大亚湾大道→人民路，坐<b>11站</b>，全程约<b class="num">35-45分钟</b>。手机地图（腾讯/高德）导航「农业银行（惠阳）」可以实时看还剩几站</td>
+        <td class="num">约40分钟</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><b>第④步 · 下车</b></td>
+        <td>到<b>「农业银行」站</b>下车（惠阳城区淡澳路沿线，下车能看到银行网点）。<b>这是腾讯地图推荐的下车点，离老城北入口最近</b></td>
         <td>—</td>
         <td>—</td>
       </tr>
       <tr>
-        <td><b>进老城</b></td>
-        <td>步行约15-20分钟入老城；或<b>打车起步价</b>直达「桥头市场」（老城北入口，推荐，母亲省脚力）</td>
+        <td><b>第⑤步 · 步行进老城</b></td>
+        <td>出站后<b>向北步行约1.1公里（约15分钟）</b>到<b>淡水桥头市场</b>——老城北入口，从这儿开始逛。走不动就打个车，起步价¥10以内直达</td>
         <td class="num">约15分钟</td>
-        <td class="num">步行¥0 / 打车约¥10</td>
+        <td class="num">步行¥0 / 打车约¥8-10</td>
       </tr>
       <tr>
-        <td><b>返程</b></td>
-        <td>从万联商场站乘 <b class="num">188 / 201 往霞涌方向</b>，西区第一小学站下车步行回家</td>
-        <td class="num">约20-30分钟</td>
-        <td class="num">¥3/人</td>
+        <td><b>返程（原路返回）</b></td>
+        <td>逛完从<b>「农业银行」站</b>（来时下车的同一个站台，对面方向）乘<b>203路/惠阳3路</b>往<b>大亚湾/澳头方向</b>，坐11站到<b>「西区第一小学」站</b>下车，步行200米回家</td>
+        <td class="num">约1小时</td>
+        <td class="num">¥2/人</td>
       </tr>
     </table>
     <div class="tip-box" style="margin-top:10px">
-      <p><b>班次与末班：</b>188路与201路运营均至<b class="num">21:30</b>，两线合计约5-10分钟一班，基本不用查点等车。岭南通·惠州通<b>长者卡免费</b>、普通卡8折，乘车码微信/支付宝均可。</p>
-      <p><b>备选线路：</b>K1路（约19:30收班）、K2快线（18:30收班）也经此走廊，但收班早、班次疏，仅作白天备选，不作主力。</p>
-      <p><b>天气应对：</b>若午后真下小雨，全程公交+打车接驳不受影响；若嫌等车麻烦，返程直接打车回翡翠山约<b class="num">¥20-30</b>。</p>
+      <p><b>一句话版本：</b>翡翠山步行200米 → 「西区第一小学」站上<b>大亚湾203路/惠阳3路</b> → 坐11站 → 「<b>农业银行</b>」站下 → 向北步行1.1公里 → 淡水桥头市场（老城入口）。全程约1小时，单程¥2/人。</p>
+      <p><b>备选线路：</b>188路、201路也走同一条走廊（也可在西区一小站上车、万联商场站或市政广场站下车，运营时间6:00-21:30），班次密；但按腾讯地图实测，<b>203路/惠阳3路下车点离老城更近</b>，作为首选。K1/K2快线收班早（18:30-19:30），不作推荐。</p>
+      <p><b>票与支付：</b>203路/惠阳3路区内线约¥2；若坐188/201跨区分段收费¥2-3。微信/支付宝乘车码、岭南通卡通用，<b>长者卡（惠州通老年卡）免费</b>。</p>
+      <p><b>方向认法（重要）：</b>往淡水城区方向 = 车头牌写「淡水」「石坑仔」「惠阳汽车总站」一类；往回走 = 车头牌写「澳头」「大亚湾」「霞涌」一类。站台同侧候车，不确认就问司机「到不到农业银行」。</p>
     </div>
   </section>
 
@@ -861,16 +912,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="desc">步行约200米至<b>西区第一小学站</b>（此时约14℃，穿好薄外套）</div>
       </div>
       <div class="stop">
-        <span class="t num">09:05</span><span class="title">乘188 / 201路</span>
-        <div class="desc">往<b>惠阳汽车客运总站方向</b>，票价<b class="num">¥3/人</b>（跨区价）</div>
+        <span class="t num">09:05</span><span class="title">乘大亚湾203路 / 惠阳3路</span>
+        <div class="desc">往<b>淡水城区方向</b>，票价<b class="num">约¥2/人</b>，坐<b>11站</b>到「农业银行」站</div>
       </div>
       <div class="stop">
-        <span class="t num">09:35</span><span class="title">万联商场站下车</span>
-        <div class="desc">步行15-20分钟进老城，或<b>打车起步价</b>直达桥头市场入口（推荐）</div>
+        <span class="t num">09:50</span><span class="title">农业银行站下车</span>
+        <div class="desc">向<b>北步行约1.1公里（15分钟）</b>进老城，走不动就打车起步价直达桥头市场</div>
       </div>
       <div class="stop key">
-        <span class="t num">10:00</span><span class="title">逛老城</span><span class="tag">约2-2.5h · 免费</span>
-        <div class="desc">按下方动线走：<b>桥头市场 → 老城墙 → 邓平旅馆 → 淡水祖庙 → 壶园·邓仲元旧居 → 坝尾街</b>。中途在<b>珍合云吞</b>（大鱼街16号，百年老店）歇脚吃碗云吞，人均约¥15</div>
+        <span class="t num">10:15</span><span class="title">逛老城</span><span class="tag">约2-2.5h · 免费</span>
+        <div class="desc">按下方动线走：<b>桥头市场 → 老城墙 → 邓平旅馆 → 淡水祖庙 → 壶园·邓仲元旧居 → 坝尾街</b>。中途在<b>珍合云吞</b>（已迁至河背街）歇脚吃碗云吞，人均约¥15</div>
       </div>
       <div class="stop">
         <span class="t num">11:50</span><span class="title">午餐</span><span class="tag">人民四路</span>
@@ -882,25 +933,57 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </div>
       <div class="stop">
         <span class="t num">14:30</span><span class="title">返程</span>
-        <div class="desc">回<b>万联商场站</b>乘188/201<b>往霞涌方向</b> → 西区第一小学站下，步行回家</div>
+        <div class="desc">步行回<b>农业银行站</b>（来时下车对面站台）乘<b>203路/惠阳3路往大亚湾方向</b> → 西区第一小学站下，步行回家</div>
       </div>
       <div class="stop">
-        <span class="t num">15:00</span><span class="title">到家</span>
+        <span class="t num">15:40</span><span class="title">到家</span>
         <div class="desc">日落17:48，全天都在天黑前，节奏宽松</div>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>老城步行 + 公交全程路线（腾讯地图 · 真实路网）</h2>
+    <h2>公交全程路线（腾讯地图 · 真实路网）</h2>
     <div id="routeMap"></div>
     <div class="maplegend">
-      <span><span class="sw" style="background:#2c7fb0"></span><b>公交接驳段</b> 翡翠山→万联商场（188/201，约1h）→桥头市场</span>
-      <span><span class="sw" style="background:#0e8f6c"></span><b>老城步行段</b> 桥头市场→城墙→祖庙→壶园→坝尾街（约1.5km）</span>
+      <span><span class="sw" style="background:#2c7fb0"></span><b>公交段</b> 西区一小 →(11站)→ 农业银行（203/惠阳3路，约40分钟）</span>
+      <span><span class="sw" style="background:#0e8f6c"></span><b>步行段</b> 农业银行→桥头市场（1.1km）+ 老城动线（约1.5km）</span>
       <span><span class="sw" style="background:#a86f12"></span><b>午餐支线</b> 人民四路餐厅（打车起步价）</span>
     </div>
     <div class="tip-box" style="margin-top:10px">
-      <p>地图可缩放、点击标记看详情。<b>步行段坐标取自腾讯地图真实POI，公交段为示意走向（公交实际沿石化大道—大亚湾大道—人民路行驶）。</b>点击各标记弹窗内有营业时间与建议。</p>
+      <p>地图可缩放、点击标记看详情。<b>公交段为沿主干道的示意走向（203/惠阳3路实际沿大亚湾大道—人民路—淡澳路行驶），下车站「农业银行」位置经腾讯地图路线规划核实。</b>点击各标记弹窗内有营业时间与建议。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>沿途 &amp; 周边打卡点推荐</h2>
+    <p style="margin:4px 0 10px">分两类：<b>车窗观光点</b>（坐在公交上看，不用下车）和<b>顺路停留点</b>（下车后步行可到，视体力加游）。</p>
+    <table>
+      <tr><th style="width:22%">打卡点</th><th style="width:28%">所在位置</th><th style="width:24%">类型</th><th>推荐理由</th></tr>
+      <tr>
+        <td><b>大亚湾大道—人民路街景</b><span class="best">车窗</span></td><td>公交沿线（西区一小→农业银行全程）</td><td>车窗观光</td><td class="dim">11站约40分钟正好是「移动观光」：从大亚湾厂区公寓过渡到惠阳老城区骑楼与街铺，感受两区接壤的城市界面变化</td>
+      </tr>
+      <tr>
+        <td><b>市政广场·惠阳区府片区</b><span class="best">车窗</span></td><td>人民二路（公交经过市政广场站时）</td><td>车窗观光</td><td class="dim">惠阳区行政中心，广场开阔、旗杆与绿化整齐，是判断「快到淡水了」的天然路标——过这站再坐约10分钟即到农业银行</td>
+      </tr>
+      <tr>
+        <td><b>万联商场商圈</b><span class="best">车窗</span></td><td>人民路沿线（农业银行前1-2站）</td><td>车窗观光 / 备选停留</td><td class="dim">淡水最老牌商圈，如遇203/惠阳3没赶准，也可在万联商场站提前下车逛商场、乘凉，再打车起步价（约¥9）进老城</td>
+      </tr>
+      <tr>
+        <td><b>桥头市场烟火气</b><span class="best">必停</span></td><td>老城北入口（农业银行步行15分钟终点）</td><td>顺路停留</td><td class="dim">进老城第一站：菜市场+老街铺混合，暖心包子、烧卖、市场粽子都是本地人日常；阿婆酿豆腐小摊就在市场内（08:00-17:30，收摊早建议先吃）</td>
+      </tr>
+      <tr>
+        <td><b>淡水城墙段</b><span class="best">必停</span></td><td>桥头市场沿老街南行约200米</td><td>顺路停留</td><td class="dim">明代600年城墙遗迹+2016年仿建段，上午光线适合看砖石结构，是老城拍照辨识度最高的背景墙</td>
+      </tr>
+      <tr>
+        <td><b>淡水河畔·铁桥段</b><span class="best">可选</span></td><td>老城南侧淡水河边（坝尾街步行5-8分钟）</td><td>顺路停留</td><td class="dim">逛完坝尾街正好接上：河堤步道开阔平缓，适合长辈歇脚看河景；如果时间富余可延伸到半岛滨水公园（评分5.0）</td>
+      </tr>
+      <tr>
+        <td><b>亚公顶森林公园</b><span class="best">可选</span></td><td>淡水城南（老城打车约10分钟）</td><td>加游</td><td class="dim">淡水人晨练圣地，登顶俯瞰整个惠阳城区与淡水河；台阶步道约1小时，看母亲体力决定，不勉强</td>
+      </tr>
+    </table>
+    <div class="tip-box" style="margin-top:10px">
+      <p><b>节奏建议：</b>车窗观光点零成本、到站即看；「必停」两点已在时间轴内；「可选」两点留给返程前——若下午四点后体力尚可，铁桥河畔是收尾首选，散步等车两不误。</p>
     </div>
   </section>
 
@@ -992,15 +1075,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div>
         <h2>应急与备选</h2>
         <div class="tip-box">
-          <p><b>公交末班：</b>188 / 201 均 <b class="num">21:30</b>（本行程14:30返程，余量极大）</p>
-          <p><b>打车备选：</b>万联商场/坝尾街 → 翡翠山约<b class="num">¥20-30</b>，雨天或累了直接打车回</p>
-          <p><b>就医参考：</b>惠亚医院（188/201沿线，澳头方向）</p>
+              <p><b>公交末班：</b>203/惠阳3路约<b class="num">21:30-22:00</b>收班；188/201约21:30（本行程14:30返程，余量极大）</p>
+          <p><b>打车备选：</b>农业银行站/坝尾街 → 翡翠山约<b class="num">¥25-35</b>，雨天或累了直接打车回</p>
+          <p><b>就医参考：</b>惠亚医院（公交沿线，澳头方向）</p>
           <p><span class="warn">注意：</span>壶园、邓仲元旧居<b>开放时间未核实</b>（周四非常见闭馆日，风险较低），建议出行前一天电话确认；跨年夜前夕街区人流偏多，看好随身物品。</p>
         </div>
       </div>
     </div>
     <div class="tip-box" style="margin-top:14px">
-      <p><b>预算参考（两人，公交版）：</b>公交往返 ¥12 + 接驳打车（可选）约¥20 + 午餐 ¥110-130 ≈ <b class="num" style="color:var(--accent)">¥140-165</b>（不含手信）</p>
+      <p><b>预算参考（两人，公交版）：</b>公交往返 ¥8 + 接驳打车（可选）约¥10 + 午餐 ¥110-130 ≈ <b class="num" style="color:var(--accent)">¥130-150</b>（不含手信）</p>
     </div>
   </section>
 
@@ -1039,7 +1122,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   // ===== 真实POI坐标（腾讯地图，2026-12-30核实）=====
   var HOME=[22.760454,114.487365];        // 翡翠山（腾讯地图官方坐标）
   var XQ1=[22.759651,114.483372];         // 西区第一小学公交站（翡翠山门口约200m，示意）
-  var WLGC=[22.8055,114.4632];            // 万联商场站（淡水商圈，人民路沿线示意）
+  var NYH=[22.7995,114.4550];             // 农业银行公交站（203/惠阳3路下车站，经腾讯地图路线规划核实；沿淡澳路，坐标示意）
   var QTS=[22.8089,114.4585];             // 淡水桥头市场（腾讯地图POI：惠阳区祖庙前）
   var CMQ=[22.8080,114.4600];             // 淡水城墙（老城南缘，示意）
   var ZUM=[22.8080,114.4570];             // 淡水祖庙 祖庙前街47号（腾讯地图POI：水门河路与祖庙前街交叉口南137m）
@@ -1049,20 +1132,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
   var BDBW=[22.8055,114.4485];            // 半岛滨水公园（滨河南路，备选）
 
   // ===== 线 =====
-  line([HOME,XQ1,[22.783,114.472],WLGC],BK,3.5).addTo(map);   // 公交段示意：沿大亚湾大道—人民路
-  line([WLGC,QTS],BK,3,'6 6').addTo(map);                     // 万联商场→桥头市场 接驳（步行/打车）
+  line([HOME,XQ1,[22.783,114.465],NYH],BK,3.5).addTo(map);    // 公交段示意：沿大亚湾大道—人民路—淡澳路（203/惠阳3路，11站）
+  line([NYH,QTS],GK,4,'6 6').addTo(map);                      // 步行0：农业银行→桥头市场 约1.1km（15分钟）
   line([QTS,CMQ,ZUM],GK,4).addTo(map);                        // 步行1：桥头市场→城墙→祖庙
   line([ZUM,HUY],GK,4).addTo(map);                            // 步行2：祖庙→壶园
   line([HUY,BWJ],GK,4).addTo(map);                            // 步行3：壶园→坝尾街
   line([BWJ,BDBW],GK,3,'4 6').addTo(map);                     // 可选：坝尾街→滨水公园
   line([HUY,RMB],AK,3,'3 6').addTo(map);                      // 午餐支线：壶园→人民四路（打车）
-  line([BWJ,WLGC,[22.783,114.472],HOME],BK,2.5,'6 6').addTo(map); // 返程示意
+  line([BWJ,NYH,[22.783,114.465],HOME],BK,2.5,'6 6').addTo(map); // 返程示意：回到农业银行站坐反向车
 
   // ===== 标记 =====
   function M(p,txt,bg,shape,size,popup){ L.marker(p,{icon:icon(txt,bg,shape,size)}).addTo(map).bindPopup(popup); }
 
-  M(HOME,'家',BK,'circle',30,'<b>翡翠山（09:00 出发）</b><br>步行约200米至西区第一小学站<br>乘 188 / 201 路（惠阳汽车总站方向）¥3/人<br><i>腾讯地图实测公交全程约1小时</i>');
-  M(WLGC,'下',BK,'circle',26,'<b>万联商场站（约09:35-10:00下）</b><br>188/201路下车点 · 淡水商圈<br>步行15-20分钟进老城，或打车起步价直达桥头市场');
+  M(HOME,'家',BK,'circle',30,'<b>翡翠山（09:00 出发）</b><br>步行约200米至<b>西区第一小学站</b><br>乘 <b>大亚湾203路 / 惠阳3路</b>（往淡水城区方向）¥2/人<br><i>腾讯地图实测：11站约40分钟，全程门到门约1小时</i>');
+  M(NYH,'下',BK,'circle',28,'<b>农业银行站（约09:50下车）</b><br>203/惠阳3路下车站 · 共坐11站<br>沿淡澳路向西步行约1.1km（15分钟）进老城<br><i>返程在同站马路对面，往「大亚湾/澳头」方向上车</i>');
   M(QTS,'1',GK,'circle',30,'<b>1 · 淡水桥头市场（约10:15到）</b><br>老城北入口 · 有立体停车场（自驾时用）<br>市场烟火气：暖心包子、烧卖、市场粽子<br>阿婆酿豆腐小摊在市场内（08:00-17:30，收摊早建议先吃）');
   M(CMQ,'2',GK,'rect',26,'<b>2 · 淡水城墙（约10:35到）</b><br>明代600年古迹 · 2016年仿建段<br>傍晚光影最美，上午看结构');
   M(ZUM,'3',GK,'rect',28,'<b>3 · 淡水祖庙（约11:00到）</b><br>祖庙前街47号 · 明万历七年建 · 市级文保<br>木雕灰塑精致 · 免费祈福<br>附近：糕升糖水（11:00-23:00，人均8-12元）歇脚首选');
@@ -1070,12 +1153,38 @@ svg.leaflet-image-layer.leaflet-interactive path {
   M(BWJ,'5',GK,'circle',30,'<b>5 · 坝尾街·淡水墟文化特色街区（约12:30到）</b><br>新晋骑楼街区 · 文创+复古街景<br>翟记茶果（06:30-18:00，人均3-8元）买手信<br>黄金酥丸省级非遗可带走');
   M([22.8115,114.4655],'餐',AK,'circle',26,'<b>午餐（12:00前到店）· 人民四路</b><br>矮陂饭店（90号）白斩鸡/梅菜扣肉 20年老店<br>富贵客家饭店（37号）水库大头鱼需预订<br>谢记乳鸽皇（爱民中路117号）脆皮乳鸽<br>老街方向备选：陈记横沥汤粉（06:30-24:00，人均10-15元）');
   M(BDBW,'海',GK,'rect',22,'<b>可选加游 · 半岛滨水公园</b><br>滨河南路 · 淡水河畔步道<br>坝尾街步行可达 · 评分5.0<br>时间富余再去，不去不影响主线');
+  M([22.8000,114.4495],'逛',AK,'rect',22,'<b>顺路打卡 · 老城西街巷入口</b><br>农业银行→桥头市场步行沿线（淡澳路转河背街）<br>河背街是珍合云吞新址所在，路过可先尝云吞<br>12-18元/人 · 07:00-20:00');
+  M([22.8010,114.4520],'市',GK,'rect',22,'<b>车窗/顺路 · 淡水老街骑楼段</b><br>淡澳路进老城方向沿线<br>骑楼+老字号招牌，是淡水城区最有年代感的过渡带<br>步行经过时随手拍即可，不用专程停留');
   M([22.8050,114.4545],'吃',AK,'rect',22,'<b>老街小吃备选</b><br>珍合云吞（已迁至河背街）07:00-20:00 人均12-18元<br>竹升面弹牙·鲜虾云吞·大地鱼汤底<br>陈记横沥汤粉桥边店：本地人挚爱');
 
   // 视野自适应
   var g=L.featureGroup();
   map.eachLayer(function(l){ if(l.getLatLng) g.addLayer(l); });
   map.fitBounds(g.getBounds().pad(0.08));
+})();
+
+/* ===== 移动端：给表格单元格注入列标签（配合 CSS 竖排卡片）===== */
+(function(){
+  function headOf(table){
+    var first=table.querySelector('tr');
+    if(!first) return [];
+    var hs=first.querySelectorAll('th');
+    var out=[];
+    for(var i=0;i<hs.length;i++) out.push(hs[i].textContent.trim());
+    return out;
+  }
+  var tables=document.querySelectorAll('table');
+  for(var t=0;t<tables.length;t++){
+    var labels=headOf(tables[t]);
+    if(!labels.length) continue;
+    var rows=tables[t].querySelectorAll('tr');
+    for(var r=1;r<rows.length;r++){
+      var tds=rows[r].querySelectorAll('td');
+      for(var c=0;c<tds.length;c++){
+        if(labels[c]) tds[c].setAttribute('data-l',labels[c]);
+      }
+    }
+  }
 })();
 </script>
 </body>
